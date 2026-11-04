@@ -1,8 +1,8 @@
 /* ================================================================
    TMS | REPORTS MODULE
    ================================================================ */
-import { DB }    from '../db.js?v=15';
-import { Utils } from '../utils.js?v=15';
+import { DB }    from '../db.js?v=16';
+import { Utils } from '../utils.js?v=16';
 
 export const ReportsModule = {
     _container: null,
@@ -155,7 +155,7 @@ export const ReportsModule = {
             <div class="kpi-card" style="--kpi-color:var(--grad-warning);--kpi-color-raw:var(--amber)">
                 <div class="kpi-top"><div class="kpi-label">Fuel Cost</div><div class="kpi-icon" style="background:rgba(245,158,11,0.15)"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="color:var(--amber)"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg></div></div>
                 <div class="kpi-value" style="font-size:1.4rem">${Utils.currency(totalFuel,sym)}</div>
-                <div class="kpi-footer text-muted-c text-sm">${fuel.reduce((s,f)=>s+(+f.liters||0),0).toFixed(1)} L total</div>
+                <div class="kpi-footer text-muted-c text-sm">${fuel.reduce((s,f)=>s+(+f.liters||0),0).toFixed(3)} L total</div>
             </div>
         </div>
 
@@ -171,7 +171,7 @@ export const ReportsModule = {
                         return `<tr>
                             <td class="table-cell-main">${Utils.esc(v.reg||'—')} <div class="table-cell-sub">${Utils.esc(v.brand||'')}</div></td>
                             <td>${v.dist > 0 ? v.dist.toFixed(1)+' km' : '—'}</td>
-                            <td>${v.liters > 0 ? v.liters.toFixed(1)+' L' : '—'}</td>
+                            <td>${v.liters > 0 ? v.liters.toFixed(3)+' L' : '—'}</td>
                             <td style="color:var(--amber);font-weight:600">${v.fuelCost > 0 ? Utils.currency(v.fuelCost,sym) : '—'}</td>
                             <td>${kmpl ? `<span class="badge ${kmpl>=8?'badge-success':'badge-warning'}">${kmpl} km/L</span>` : '—'}</td>
                             <td style="color:var(--danger);font-weight:600">${v.exp > 0 ? Utils.currency(v.exp,sym) : '—'}</td>

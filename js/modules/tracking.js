@@ -1,6 +1,6 @@
 /* js/modules/tracking.js */
-import { Utils } from '../utils.js?v=15';
-import { DB } from '../db.js?v=15';
+import { Utils } from '../utils.js?v=16';
+import { DB } from '../db.js?v=16';
 
 export const TrackingModule = {
     init: (container) => {

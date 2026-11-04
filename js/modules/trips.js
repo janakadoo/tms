@@ -1,8 +1,8 @@
 /* ================================================================
    TMS | TRIPS MODULE — with Fuel Consumption Monitor
    ================================================================ */
-import { DB }    from '../db.js?v=15';
-import { Utils } from '../utils.js?v=15';
+import { DB }    from '../db.js?v=16';
+import { Utils } from '../utils.js?v=16';
 
 export const TripModule = {
     _container: null,
@@ -201,7 +201,7 @@ export const TripModule = {
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label">Liters <span class="req">*</span></label>
-                                <input type="number" id="ff_liters" class="form-input" required placeholder="45.5" min="0.1" step="0.1">
+                                <input type="number" id="ff_liters" class="form-input" required placeholder="45.500" min="0.001" step="0.001">
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Price/L (${sym})</label>

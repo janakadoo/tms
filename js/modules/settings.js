@@ -1,8 +1,8 @@
 /* ================================================================
    TMS | SETTINGS MODULE
    ================================================================ */
-import { DB }    from '../db.js?v=15';
-import { Utils } from '../utils.js?v=15';
+import { DB }    from '../db.js?v=16';
+import { Utils } from '../utils.js?v=16';
 
 export const SettingsModule = {
     _container: null,

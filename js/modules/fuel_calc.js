@@ -1,8 +1,8 @@
 /* ================================================================
    TMS | FUEL CALCULATOR MODULE
    ================================================================ */
-import { DB }    from '../db.js?v=15';
-import { Utils } from '../utils.js?v=15';
+import { DB }    from '../db.js?v=16';
+import { Utils } from '../utils.js?v=16';
 
 export const FuelCalcModule = {
     _container: null,
@@ -239,7 +239,7 @@ export const FuelCalcModule = {
         var tr = document.createElement('tr');
         tr.innerHTML = [
             '<td><input type="date" class="form-input fc-date" style="min-width:120px"></td>',
-            '<td><input type="number" class="form-input fc-amount" step="0.1" placeholder="Liters"></td>',
+            '<td><input type="number" class="form-input fc-amount" step="0.001" placeholder="Liters"></td>',
             '<td><input type="number" class="form-input fc-cost" step="0.01" placeholder="Cost"></td>',
             '<td><input type="number" class="form-input fc-odo" placeholder="Odometer"></td>',
             '<td class="no-print" style="text-align:right">',
@@ -344,7 +344,7 @@ export const FuelCalcModule = {
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + fmt(odo) + '</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + sym + ' ' + fmt(cost) + '</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + sym + ' ' + Math.round(pricePerL) + '</td>',
-                    '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + fmt(amt, 2) + '</td>',
+                    '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + fmt(amt, 3) + '</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">Starting</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">--</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">--</td>',
@@ -372,7 +372,7 @@ export const FuelCalcModule = {
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + (odo > 0 ? fmt(odo) : '--') + '</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + sym + ' ' + fmt(cost) + '</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + sym + ' ' + Math.round(pricePerL) + '</td>',
-                    '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + fmt(amt, 2) + '</td>',
+                    '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + fmt(amt, 3) + '</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + (dist > 0 ? fmt(dist) : '--') + '</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + (kml > 0 ? fmt(kml, 2) : '--') + '</td>',
                     '  <td style="padding:8px;border:1px solid #ddd;text-align:right">' + (rsKm > 0 ? fmt(rsKm, 2) : '--') + '</td>',
@@ -390,7 +390,7 @@ export const FuelCalcModule = {
         document.getElementById('prStartOdo').textContent = fmt(startOdo) + ' km';
         document.getElementById('prEndOdo').textContent = fmt(endOdo) + ' km';
         document.getElementById('prTotalDist').textContent = fmt(totalDist) + ' km';
-        document.getElementById('prTotalFuel').textContent = fmt(totalFuelUsed, 2) + ' L';
+        document.getElementById('prTotalFuel').textContent = fmt(totalFuelUsed, 3) + ' L';
         document.getElementById('prTotalCost').textContent = sym + ' ' + fmt(totalFuelCost);
         document.getElementById('prKml').textContent = fmt(overallKml, 2) + ' km/L';
         document.getElementById('prL100km').textContent = fmt(l100km, 2) + ' L/100 km';
@@ -399,9 +399,9 @@ export const FuelCalcModule = {
         // Update Text Summary
         var distText = endOdo + ' - ' + startOdo + ' = ' + fmt(totalDist) + ' km';
         document.getElementById('prCalcDist').textContent = distText;
-        document.getElementById('prCalcFuel').textContent = fmt(totalFuelUsed, 2) + ' L';
+        document.getElementById('prCalcFuel').textContent = fmt(totalFuelUsed, 3) + ' L';
         
-        var consText = fmt(totalDist) + ' / ' + fmt(totalFuelUsed, 2) + ' = ' + fmt(overallKml, 2) + ' km/L';
+        var consText = fmt(totalDist) + ' / ' + fmt(totalFuelUsed, 3) + ' = ' + fmt(overallKml, 2) + ' km/L';
         document.getElementById('prCalcCons').textContent = consText;
         document.getElementById('prCalcL100').textContent = fmt(l100km, 2) + ' L/100 km';
         document.getElementById('prCalcCost').textContent = sym + ' ' + fmt(totalFuelCost);
@@ -420,7 +420,7 @@ export const FuelCalcModule = {
         if (eScrDist) eScrDist.textContent = fmt(totalDist) + ' km';
         
         var eScrFuel = document.getElementById('scrTotalFuel');
-        if (eScrFuel) eScrFuel.textContent = fmt(totalFuelUsed, 2) + ' L';
+        if (eScrFuel) eScrFuel.textContent = fmt(totalFuelUsed, 3) + ' L';
         
         var eScrCost = document.getElementById('scrTotalCost');
         if (eScrCost) eScrCost.textContent = sym + ' ' + fmt(totalFuelCost);

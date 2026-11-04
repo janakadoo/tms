@@ -1,8 +1,8 @@
 /* ================================================================
    TMS | FUEL MODULE
    ================================================================ */
-import { DB }    from '../db.js?v=15';
-import { Utils } from '../utils.js?v=15';
+import { DB }    from '../db.js?v=16';
+import { Utils } from '../utils.js?v=16';
 
 export const FuelModule = {
     _container: null,
@@ -45,7 +45,7 @@ export const FuelModule = {
                 </div>
                 <div class="kpi-card" style="--kpi-color:var(--grad-cyan);--kpi-color-raw:var(--cyan)">
                     <div class="kpi-top"><div class="kpi-label">Month Liters</div><div class="kpi-icon" style="background:rgba(6,182,212,0.15)"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="color:var(--cyan)"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg></div></div>
-                    <div class="kpi-value">${monthLiters.toFixed(1)} L</div>
+                    <div class="kpi-value">${monthLiters.toFixed(3)} L</div>
                     <div class="kpi-footer text-muted-c text-sm">This month</div>
                 </div>
                 <div class="kpi-card" style="--kpi-color:var(--grad-warning);--kpi-color-raw:var(--amber)">
@@ -124,7 +124,7 @@ export const FuelModule = {
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Liters</label>
-                                <input type="number" name="liters" class="form-input" id="fuelLiters" placeholder="0.0" min="0" step="0.1" required>
+                                <input type="number" name="liters" class="form-input" id="fuelLiters" placeholder="0.000" min="0" step="0.001" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Cost/Liter (${sym})</label>
@@ -181,7 +181,7 @@ export const FuelModule = {
                 <td><div class="table-cell-main">${Utils.esc(l.reg_no||'—')}</div><div class="table-cell-sub">${Utils.esc(l.vehicle_name||'')}</div></td>
                 <td>${Utils.esc(l.driver_name||'—')}</td>
                 <td>${Utils.esc(l.station||'—')}</td>
-                <td>${(+l.liters||0).toFixed(1)} L</td>
+                <td>${(+l.liters||0).toFixed(3)} L</td>
                 <td>${(+l.cost_per_liter||0) > 0 ? Utils.currency(l.cost_per_liter,sym) : '—'}</td>
                 <td style="font-weight:600;color:var(--danger)">${Utils.currency(l.total_cost,sym)}</td>
                 <td>${l.odometer ? (+l.odometer).toLocaleString()+' km' : '—'}</td>
