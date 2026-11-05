@@ -1,8 +1,8 @@
 /* ================================================================
    TMS | REPORTS MODULE
    ================================================================ */
-import { DB }    from '../db.js?v=16';
-import { Utils } from '../utils.js?v=16';
+import { DB }    from '../db.js?v=17';
+import { Utils } from '../utils.js?v=17';
 
 export const ReportsModule = {
     _container: null,
@@ -267,6 +267,7 @@ export const ReportsModule = {
         })));
         const sheetMaint = XLSX.utils.json_to_sheet(maintData.map(m=>({
             Vehicle: m.reg_no, Type: m.type, Date: m.date,
+            Mileage: m.odometer ? m.odometer + ' km' : '',
             Workshop: m.workshop, Cost: m.cost, Status: m.status
         })));
 
@@ -375,11 +376,12 @@ export const ReportsModule = {
             doc.text("Maintenance", 14, startY);
             doc.autoTable({
                 startY: startY + 5,
-                head: [['Date', 'Vehicle', 'Type', 'Garage', 'Cost', 'Status']],
+                head: [['Date', 'Vehicle', 'Type', 'Mileage', 'Garage', 'Cost', 'Status']],
                 body: maintData.map(m => [
                     Utils.formatDate(m.date),
                     m.reg_no || '-',
                     m.type || '-',
+                    m.odometer ? m.odometer + ' km' : '-',
                     m.workshop || '-',
                     m.cost || '-',
                     m.status || '-'

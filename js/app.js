@@ -1,20 +1,20 @@
 /* ================================================================
    TMS | APP.JS — Main Application Controller + Dashboard
    ================================================================ */
-import { DB }    from './db.js?v=16';
-import { Utils } from './utils.js?v=16';
+import { DB }    from './db.js?v=17';
+import { Utils } from './utils.js?v=17';
 
-import { VehicleModule }       from './modules/vehicles.js?v=16';
-import { DriverModule }        from './modules/drivers.js?v=16';
-import { TripModule }          from './modules/trips.js?v=16';
-import { FuelModule }          from './modules/fuel.js?v=16';
-import { FuelCalcModule }      from './modules/fuel_calc.js?v=16';
-import { ExpenseModule }       from './modules/expenses.js?v=16';
-import { MaintenanceModule }   from './modules/maintenance.js?v=16';
-import { ReportsModule }       from './modules/reports.js?v=16';
-import { NotificationsModule } from './modules/notifications.js?v=16';
-import { SettingsModule }      from './modules/settings.js?v=16';
-import { TrackingModule }      from './modules/tracking.js?v=16';
+import { VehicleModule }       from './modules/vehicles.js?v=17';
+import { DriverModule }        from './modules/drivers.js?v=17';
+import { TripModule }          from './modules/trips.js?v=17';
+import { FuelModule }          from './modules/fuel.js?v=17';
+import { FuelCalcModule }      from './modules/fuel_calc.js?v=17';
+import { ExpenseModule }       from './modules/expenses.js?v=17';
+import { MaintenanceModule }   from './modules/maintenance.js?v=17';
+import { ReportsModule }       from './modules/reports.js?v=17';
+import { NotificationsModule } from './modules/notifications.js?v=17';
+import { SettingsModule }      from './modules/settings.js?v=17';
+import { TrackingModule }      from './modules/tracking.js?v=17';
 
 let _dashCharts = {};
 

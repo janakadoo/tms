@@ -1,6 +1,6 @@
 ﻿/* js/modules/tracking.js */
-import { Utils } from '../utils.js?v=16';
-import { Store } from '../store.js?v=16';
+import { Utils } from '../utils.js?v=17';
+import { Store } from '../store.js?v=17';
 
 export const TrackingModule = {
     init: (container) => {

@@ -1,8 +1,8 @@
 /* ================================================================
    TMS | MAINTENANCE MODULE
    ================================================================ */
-import { DB }    from '../db.js?v=16';
-import { Utils } from '../utils.js?v=16';
+import { DB }    from '../db.js?v=17';
+import { Utils } from '../utils.js?v=17';
 
 const MAINT_TYPES = ['Routine Service','Oil Change','Tyre Rotation','Tyre Replacement','Brake Service','Engine Repair','Electrical','Body Work','AC Service','Major Overhaul','Other'];
 
@@ -62,7 +62,7 @@ export const MaintenanceModule = {
                     <table class="table">
                         <thead><tr>
                             <th>Vehicle</th><th>Type</th><th>Date</th>
-                            <th>Garage</th><th>Cost</th><th>Next Due Date</th>
+                            <th>Mileage</th><th>Garage</th><th>Cost</th><th>Next Due Date</th>
                             <th>Next Due KM</th><th>Status</th><th>Actions</th>
                         </tr></thead>
                         <tbody id="maintTbody">${MaintenanceModule._rows(records, sym, today)}</tbody>
@@ -105,12 +105,12 @@ export const MaintenanceModule = {
                                 <input type="date" name="date" class="form-input">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Next Due Date</label>
-                                <input type="date" name="next_due_date" class="form-input">
+                                <label class="form-label">Current Mileage (km)</label>
+                                <input type="number" name="odometer" class="form-input" placeholder="0" min="0">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Next Due KM</label>
-                                <input type="number" name="next_due_km" class="form-input" placeholder="0" min="0">
+                                <label class="form-label">Cost (${sym})</label>
+                                <input type="number" name="cost" class="form-input" placeholder="0.00" min="0" step="0.01">
                             </div>
                         </div>
                         <div class="form-row">
@@ -119,8 +119,12 @@ export const MaintenanceModule = {
                                 <input type="text" name="garage" class="form-input" placeholder="Toyota Lanka, Local...">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Cost (${sym})</label>
-                                <input type="number" name="cost" class="form-input" placeholder="0.00" min="0" step="0.01">
+                                <label class="form-label">Next Due Date</label>
+                                <input type="date" name="next_due_date" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Next Due KM</label>
+                                <input type="number" name="next_due_km" class="form-input" placeholder="0" min="0">
                             </div>
                         </div>
                         <div class="form-group">
@@ -146,7 +150,7 @@ export const MaintenanceModule = {
     },
 
     _rows(records, sym, today) {
-        if (!records.length) return `<tr><td colspan="9"><div class="table-empty">
+        if (!records.length) return `<tr><td colspan="10"><div class="table-empty">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63"/></svg>
             <p>No maintenance records yet.</p></div></td></tr>`;
         return records.map(r => {
@@ -156,6 +160,7 @@ export const MaintenanceModule = {
                 <td><div class="table-cell-main">${Utils.esc(r.reg_no||'—')}</div><div class="table-cell-sub">${Utils.esc(r.vehicle_name||'')}</div></td>
                 <td>${Utils.esc(r.type)}</td>
                 <td>${r.date ? Utils.formatDate(r.date) : '<span class="text-muted-c text-xs">Not done</span>'}</td>
+                <td>${r.odometer ? (+r.odometer).toLocaleString()+' km' : '—'}</td>
                 <td>${Utils.esc(r.workshop||r.garage||'—')}</td>
                 <td>${+r.cost > 0 ? `<span style="font-weight:600;color:var(--danger)">${Utils.currency(r.cost,sym)}</span>` : '—'}</td>
                 <td>${r.next_due_date ? `<span class="expiry-tag ${overdue?'expiry-expired':'expiry-ok'}">${Utils.formatDate(r.next_due_date)}</span>` : '—'}</td>
@@ -179,11 +184,21 @@ export const MaintenanceModule = {
         const openFn = () => modal.classList.add('open');
         const closeFn= () => modal.classList.remove('open');
 
+        const vSelect = form.elements['vehicle_id'];
+        const autoFillOdo = () => {
+            if (!form.elements['id'].value && vSelect && vSelect.value) {
+                const v = DB.Vehicles.getById(vSelect.value);
+                if (v && v.odometer) form.elements['odometer'].value = v.odometer;
+            }
+        };
+        if (vSelect) vSelect.onchange = autoFillOdo;
+
         document.getElementById('addMaintBtn').onclick = () => {
             document.getElementById('maintModalTitle').textContent = 'Add Service Record';
             form.reset(); form.elements['id'].value = '';
             form.elements['date'].value = Utils.today();
             document.getElementById('maintAttachmentInfo').innerHTML = '';
+            autoFillOdo();
             openFn();
         };
         document.getElementById('maintModalClose').onclick  = closeFn;
@@ -244,7 +259,7 @@ export const MaintenanceModule = {
                         <div><strong style="color:var(--text-muted);font-size:0.75rem;">TYPE</strong><br>${Utils.esc(r.type)}</div>
                         <div><strong style="color:var(--text-muted);font-size:0.75rem;">WORKSHOP</strong><br>${Utils.esc(r.workshop || r.garage || '—')}</div>
                         <div><strong style="color:var(--text-muted);font-size:0.75rem;">COST</strong><br><span style="color:var(--danger);font-weight:600;">${Utils.currency(r.cost)}</span></div>
-                        <div><strong style="color:var(--text-muted);font-size:0.75rem;">ODOMETER</strong><br>${r.odometer ? (+r.odometer).toLocaleString()+' km' : '—'}</div>
+                        <div><strong style="color:var(--text-muted);font-size:0.75rem;">CURRENT MILEAGE</strong><br>${r.odometer ? (+r.odometer).toLocaleString()+' km' : '—'}</div>
                         <div><strong style="color:var(--text-muted);font-size:0.75rem;">STATUS</strong><br>${Utils.maintStatusBadge(r.status)}</div>
                         <div><strong style="color:var(--text-muted);font-size:0.75rem;">NEXT DUE</strong><br>${r.next_due_date ? Utils.formatDate(r.next_due_date) : '—'} <br> ${r.next_due_km ? r.next_due_km + ' km' : ''}</div>
                     </div>

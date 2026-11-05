@@ -1,8 +1,8 @@
 /* ================================================================
    TMS | DRIVERS MODULE
    ================================================================ */
-import { DB }    from '../db.js?v=16';
-import { Utils } from '../utils.js?v=16';
+import { DB }    from '../db.js?v=17';
+import { Utils } from '../utils.js?v=17';
 
 export const DriverModule = {
     _container: null,
