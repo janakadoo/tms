@@ -276,12 +276,14 @@ export const SettingsModule = {
                 await fetch(url, {
                     method: 'POST',
                     mode: 'no-cors',
+                    redirect: 'follow',
                     body: JSON.stringify({ filename: `TMS_backup_${today}.json`, data })
                 });
                 localStorage.setItem('tms_gdrive_last_backup', today);
                 Utils.toast('Backup sent to Google Drive!', 'success');
             } catch (err) {
-                Utils.toast('Failed to send backup to Google Drive.', 'error');
+                console.error('Google Drive backup error:', err);
+                Utils.toast(`Failed to send backup: ${err.message}`, 'error');
             }
         };
 
