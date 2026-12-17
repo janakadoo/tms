@@ -41,14 +41,37 @@ function _initFirebase() {
 // ── SAVE DB TO FIREBASE (debounced 2s) ────────────────────────────
 function _scheduleSave() {
     if (_saveTimer) clearTimeout(_saveTimer);
-    _saveTimer = setTimeout(() => _saveToFirebase(), 2000);
+    _saveTimer = setTimeout(() => {
+        _saveTimer = null;
+        _saveToFirebase();
+    }, 2000);
+}
+
+function _flushPendingSave() {
+    if (_saveTimer) {
+        clearTimeout(_saveTimer);
+        _saveTimer = null;
+        _saveToFirebase();
+    }
+}
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', _flushPendingSave);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') _flushPendingSave();
+    });
 }
 
 async function _saveToFirebase() {
     if (!DB._db || !_fbDatabase || !FB_DB_PATH) return;
     try {
         const data = DB._db.export();
-        const b64  = btoa(String.fromCharCode(...data));
+        let bin = '';
+        const chunkSize = 8192;
+        for (let i = 0; i < data.length; i += chunkSize) {
+            bin += String.fromCharCode.apply(null, data.subarray(i, i + chunkSize));
+        }
+        const b64 = btoa(bin);
         await _fbDatabase.ref(FB_DB_PATH).set(b64);
         console.log('✅ TMS: Database synced to Firebase');
     } catch(e) {
