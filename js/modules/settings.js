@@ -157,7 +157,7 @@ export const SettingsModule = {
                         </button>
                         <div style="padding:0.875rem;background:var(--bg-elevated);border-radius:var(--r-md);font-size:0.875rem;display:flex;flex-direction:column;gap:0.5rem">
                             <div style="font-weight:500">Google Drive Auto-Backup (Daily)</div>
-                            <input type="url" class="form-input" id="gdriveWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" value="${Utils.escapeHtml(DB.Settings.get('gdrive_webhook_url') || '')}">
+                            <input type="url" class="form-input" id="gdriveWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" value="${(DB.Settings.get('gdrive_webhook_url') || '').replace(/"/g, '&quot;')}">
                             <div style="display:flex;gap:0.5rem">
                                 <button class="btn btn-secondary" id="saveGdriveUrlBtn" style="flex:1">Save URL</button>
                                 <button class="btn btn-primary" id="gdriveBackupNowBtn" style="flex:1">Backup Now</button>
