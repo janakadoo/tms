@@ -62,7 +62,7 @@ async function _maybeBackupToGoogleDrive() {
         const today = new Date().toISOString().slice(0, 10);
         if (localStorage.getItem('tms_gdrive_last_backup') === today) return;
         localStorage.setItem('tms_gdrive_last_backup', today);
-        const data = DB.Analytics.exportJSON();
+        const data = DB.exportAll();
         await fetch(url, {
             method: 'POST',
             mode: 'no-cors',
@@ -160,6 +160,15 @@ export const DB = {
     },
 
     /* ── CORE HELPERS ────────────────────────────────────────── */
+    exportAll() {
+        const result = {};
+        const tables = this.all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
+        for (const t of tables) {
+            result[t.name] = this.all(`SELECT * FROM "${t.name}"`);
+        }
+        return result;
+    },
+
     run(sql, params = []) {
         try {
             DB._db.run(sql, params);

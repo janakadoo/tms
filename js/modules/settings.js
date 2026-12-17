@@ -223,7 +223,7 @@ export const SettingsModule = {
 
         // Export JSON
         document.getElementById('exportDbBtn').onclick = () => {
-            const data = DB.Analytics.exportJSON();
+            const data = DB.exportAll();
             const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
             const url  = URL.createObjectURL(blob);
             const a    = Object.assign(document.createElement('a'), {href:url, download:`TMS_backup_${Utils.today()}.json`});
@@ -233,7 +233,7 @@ export const SettingsModule = {
 
         // Export All Data (CSV)
         document.getElementById('exportCsvBtn').onclick = () => {
-            const data = DB.Analytics.exportJSON();
+            const data = DB.exportAll();
             const esc = (v) => {
                 const s = v === null || v === undefined ? '' : String(v);
                 return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -272,7 +272,7 @@ export const SettingsModule = {
             DB.Settings.set('gdrive_webhook_url', url);
             try {
                 const today = Utils.today();
-                const data = DB.Analytics.exportJSON();
+                const data = DB.exportAll();
                 await fetch(url, {
                     method: 'POST',
                     mode: 'no-cors',
