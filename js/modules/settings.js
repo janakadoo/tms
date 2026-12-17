@@ -151,6 +151,10 @@ export const SettingsModule = {
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                             Export Database (JSON)
                         </button>
+                        <button class="btn btn-secondary w-full" id="exportCsvBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                            Export All Data (CSV)
+                        </button>
                         <div style="position:relative">
                             <button class="btn btn-secondary w-full" id="importDbBtn">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
@@ -217,6 +221,35 @@ export const SettingsModule = {
             const a    = Object.assign(document.createElement('a'), {href:url, download:`TMS_backup_${Utils.today()}.json`});
             a.click(); URL.revokeObjectURL(url);
             Utils.toast('Database exported!', 'success');
+        };
+
+        // Export All Data (CSV)
+        document.getElementById('exportCsvBtn').onclick = () => {
+            const data = DB.Analytics.exportJSON();
+            const esc = (v) => {
+                const s = v === null || v === undefined ? '' : String(v);
+                return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+            };
+            const sections = [];
+            for (const [table, rows] of Object.entries(data)) {
+                if (!Array.isArray(rows) || rows.length === 0) continue;
+                const cols = Object.keys(rows[0]);
+                const lines = [
+                    `=== ${table.toUpperCase()} (${rows.length}) ===`,
+                    cols.map(esc).join(','),
+                    ...rows.map(r => cols.map(c => esc(r[c])).join(','))
+                ];
+                sections.push(lines.join('\r\n'));
+            }
+            if (sections.length === 0) {
+                Utils.toast('No data available to export.', 'warning');
+                return;
+            }
+            const blob = new Blob(['\uFEFF' + sections.join('\r\n\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url  = URL.createObjectURL(blob);
+            const a    = Object.assign(document.createElement('a'), { href: url, download: `TMS_backup_${Utils.today()}.csv` });
+            a.click(); URL.revokeObjectURL(url);
+            Utils.toast('Full CSV backup downloaded!', 'success');
         };
 
         // Import JSON
