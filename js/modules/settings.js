@@ -155,6 +155,14 @@ export const SettingsModule = {
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                             Export All Data (CSV)
                         </button>
+                        <div style="padding:0.875rem;background:var(--bg-elevated);border-radius:var(--r-md);font-size:0.875rem;display:flex;flex-direction:column;gap:0.5rem">
+                            <div style="font-weight:500">Google Drive Auto-Backup (Daily)</div>
+                            <input type="url" class="form-input" id="gdriveWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" value="${Utils.escapeHtml(DB.Settings.get('gdrive_webhook_url') || '')}">
+                            <div style="display:flex;gap:0.5rem">
+                                <button class="btn btn-secondary" id="saveGdriveUrlBtn" style="flex:1">Save URL</button>
+                                <button class="btn btn-primary" id="gdriveBackupNowBtn" style="flex:1">Backup Now</button>
+                            </div>
+                        </div>
                         <div style="position:relative">
                             <button class="btn btn-secondary w-full" id="importDbBtn">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
@@ -250,6 +258,31 @@ export const SettingsModule = {
             const a    = Object.assign(document.createElement('a'), { href: url, download: `TMS_backup_${Utils.today()}.csv` });
             a.click(); URL.revokeObjectURL(url);
             Utils.toast('Full CSV backup downloaded!', 'success');
+        };
+
+        // Google Drive Auto-Backup
+        document.getElementById('saveGdriveUrlBtn').onclick = () => {
+            const url = document.getElementById('gdriveWebhookInput').value.trim();
+            DB.Settings.set('gdrive_webhook_url', url);
+            Utils.toast(url ? 'Google Drive backup URL saved!' : 'Google Drive backup URL cleared.', 'success');
+        };
+        document.getElementById('gdriveBackupNowBtn').onclick = async () => {
+            const url = document.getElementById('gdriveWebhookInput').value.trim();
+            if (!url) return Utils.toast('Please enter the Google Apps Script URL first.', 'warning');
+            DB.Settings.set('gdrive_webhook_url', url);
+            try {
+                const today = Utils.today();
+                const data = DB.Analytics.exportJSON();
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({ filename: `TMS_backup_${today}.json`, data })
+                });
+                localStorage.setItem('tms_gdrive_last_backup', today);
+                Utils.toast('Backup sent to Google Drive!', 'success');
+            } catch (err) {
+                Utils.toast('Failed to send backup to Google Drive.', 'error');
+            }
         };
 
         // Import JSON

@@ -55,6 +55,28 @@ function _flushPendingSave() {
     }
 }
 
+async function _maybeBackupToGoogleDrive() {
+    try {
+        const url = DB.Settings?.get?.('gdrive_webhook_url');
+        if (!url) return;
+        const today = new Date().toISOString().slice(0, 10);
+        if (localStorage.getItem('tms_gdrive_last_backup') === today) return;
+        localStorage.setItem('tms_gdrive_last_backup', today);
+        const data = DB.Analytics.exportJSON();
+        await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({
+                filename: `TMS_backup_${today}.json`,
+                data
+            })
+        });
+        console.log('✅ TMS: Daily backup sent to Google Drive');
+    } catch (e) {
+        console.warn('Google Drive auto-backup skipped:', e);
+    }
+}
+
 if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', _flushPendingSave);
     document.addEventListener('visibilitychange', () => {
@@ -74,6 +96,7 @@ async function _saveToFirebase() {
         const b64 = btoa(bin);
         await _fbDatabase.ref(FB_DB_PATH).set(b64);
         console.log('✅ TMS: Database synced to Firebase');
+        _maybeBackupToGoogleDrive();
     } catch(e) {
         console.error('Firebase save error:', e);
     }
