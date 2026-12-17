@@ -162,9 +162,16 @@ export const DB = {
     /* ── CORE HELPERS ────────────────────────────────────────── */
     exportAll() {
         const result = {};
-        const tables = this.all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
+        if (!DB._db) return result;
+        const execRows = (sql) => {
+            const res = DB._db.exec(sql);
+            if (!res || !res.length) return [];
+            const { columns, values } = res[0];
+            return values.map(row => Object.fromEntries(columns.map((c, i) => [c, row[i]])));
+        };
+        const tables = execRows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
         for (const t of tables) {
-            result[t.name] = this.all(`SELECT * FROM "${t.name}"`);
+            result[t.name] = execRows(`SELECT * FROM "${t.name}"`);
         }
         return result;
     },
